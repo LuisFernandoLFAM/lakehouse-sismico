@@ -33,7 +33,7 @@ Governança pelo Unity Catalog (permissões, linhagem, máscaras). Todo notebook
 | Etapa | Pasta | O que entrega | Status |
 |---|---|---|---|
 | Desafio 2 · Bronze com duas fontes | [`desafio-2-bronze`](desafio-2-bronze/) | Extração e carga parametrizadas por fonte (USGS e EMSC), 29.323 e 79.516 eventos | Concluído |
-| Desafio 3 · Silver e Gold | `desafio-3-silver-gold` | Silver com as duas fontes num mesmo contrato e tabelas Gold | Em breve |
+| Desafio 3 · Gold: com que força e onde | [`desafio-3-gold`](desafio-3-gold/) | Terremotos por magnitude e por região, só em SQL, fontes lado a lado; leitura da lei de Gutenberg-Richter | Concluído |
 | Desafio 4 · Governança e Job | `desafio-4-governanca` | Permissões, máscaras e Lakeflow Job com carga incremental | Em breve |
 | Projeto final | `projeto-final` | Pipeline completo, consolidado | Em breve |
 
