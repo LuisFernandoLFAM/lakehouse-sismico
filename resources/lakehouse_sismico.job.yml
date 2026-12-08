@@ -1,0 +1,63 @@
+# Job diário: API -> Bronze -> Silver -> Gold, as duas fontes.
+# Nomes e parâmetros iguais aos da aula 4 (pipeline_terremotos, ano, extrair).
+# Sem cluster declarado: as tasks rodam em serverless (Free Edition).
+resources:
+  jobs:
+    pipeline_terremotos:
+      name: pipeline_terremotos
+
+      schedule:
+        quartz_cron_expression: "0 0 6 * * ?"   # todo dia às 06:00 (no target dev fica pausado)
+        timezone_id: America/Sao_Paulo
+
+      max_concurrent_runs: 1
+
+      # Parâmetros do Job: chegam a todas as tasks e preenchem os widgets de mesmo nome.
+      # extrair = nao por padrão: a Bronze lê a landing que já existe, sem chamar as APIs.
+      # Para baixar de novo: databricks bundle run pipeline_terremotos -p lakehouse --params extrair=sim
+      parameters:
+        - name: ano
+          default: "2025"
+        - name: extrair
+          default: "nao"
+
+      tasks:
+        # Bronze: as duas fontes em paralelo (tabelas e checkpoints separados).
+        - task_key: bronze_usgs
+          notebook_task:
+            notebook_path: ../notebooks/bronze_ingestao.py
+            base_parameters:
+              fonte: usgs
+
+        - task_key: bronze_emsc
+          notebook_task:
+            notebook_path: ../notebooks/bronze_ingestao.py
+            base_parameters:
+              fonte: emsc
+          max_retries: 2                       # o EMSC devolve 502 com frequência
+          min_retry_interval_millis: 60000
+
+        # Silver: uma fonte de cada vez, porque as duas fazem MERGE na mesma tabela (sismos.silver.eventos).
+        - task_key: silver_usgs
+          depends_on:
+            - task_key: bronze_usgs
+          notebook_task:
+            notebook_path: ../notebooks/03_silver.py
+            base_parameters:
+              fonte: usgs
+
+        - task_key: silver_emsc
+          depends_on:
+            - task_key: bronze_emsc
+            - task_key: silver_usgs
+          notebook_task:
+            notebook_path: ../notebooks/03_silver.py
+            base_parameters:
+              fonte: emsc
+
+        # Gold: recalcula as três tabelas a partir da Silver completa (e confere a soma).
+        - task_key: gold
+          depends_on:
+            - task_key: silver_emsc
+          notebook_task:
+            notebook_path: ../notebooks/04_gold.py

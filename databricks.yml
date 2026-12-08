@@ -1,0 +1,30 @@
+# Databricks Asset Bundle do Lakehouse Sísmico
+# Docs: https://docs.databricks.com/dev-tools/bundles/index.html
+bundle:
+  name: lakehouse-sismico          # mesmo nome da aula 4: o deploy pelo terminal e pelo Databricks atualizam o MESMO Job
+
+include:
+  - resources/*.yml                # o Job fica em resources/lakehouse_sismico.job.yml
+
+sync:
+  exclude:
+    - "**/README.md"
+    - "desafio-*/**"               # os desafios ficam no GitHub como histórico; o Job não usa
+
+targets:
+  # Desenvolvimento: recursos prefixados com [dev <usuário>] e schedules pausados.
+  dev:
+    mode: development
+    default: true
+    workspace:
+      host: https://dbc-d6a9b79d-000b.cloud.databricks.com
+
+  # Produção: o Job roda no horário definido em resources/.
+  prod:
+    mode: production
+    workspace:
+      host: https://dbc-d6a9b79d-000b.cloud.databricks.com
+      root_path: /Workspace/Users/${workspace.current_user.userName}/.bundle/${bundle.name}/${bundle.target}
+    permissions:
+      - user_name: ${workspace.current_user.userName}
+        level: CAN_MANAGE

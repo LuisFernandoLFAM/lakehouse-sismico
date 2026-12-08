@@ -37,6 +37,18 @@ Governança pelo Unity Catalog (permissões, linhagem, máscaras). Todo notebook
 | Desafio 4 · Governança e Job | `desafio-4-governanca` | Permissões, máscaras e Lakeflow Job com carga incremental | Em breve |
 | Projeto final | `projeto-final` | Pipeline completo, consolidado | Em breve |
 
+## Deploy (Databricks Asset Bundle)
+
+O repositório é um bundle: [`databricks.yml`](databricks.yml) define os targets `dev` e `prod`, e [`resources/lakehouse_sismico.job.yml`](resources/lakehouse_sismico.job.yml) define o Job `pipeline_terremotos` (Bronze USGS e EMSC em paralelo, Silver uma fonte de cada vez, Gold no fim, em serverless).
+
+```bash
+databricks bundle validate -p lakehouse                      # confere a configuração
+databricks bundle deploy   -p lakehouse                      # target dev: Job com prefixo [dev], schedule pausado
+databricks bundle run pipeline_terremotos -p lakehouse       # roda uma vez (extrair = nao: lê a landing, sem chamar as APIs)
+databricks bundle run pipeline_terremotos -p lakehouse --params extrair=sim   # baixa de novo das APIs
+databricks bundle deploy -t prod -p lakehouse                # produção: schedule ativo, todo dia às 06:00 (America/Sao_Paulo)
+```
+
 ## Tecnologias
 
 Databricks (Free Edition, serverless) · Python · PySpark · SQL · Auto Loader · Delta Lake · Unity Catalog · Lakeflow Jobs · APIs REST (FDSN)
